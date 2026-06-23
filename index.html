@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>SMT Enterprises - Business Suite</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+  <!-- MOBILE TOPBAR -->
+  <div class="topbar">
+    <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+    <div class="topbar-logo">🔺 SMT Enterprises</div>
+    <div class="topbar-right" id="topbar-screen-title">Dashboard</div>
+  </div>
+
+  <!-- SIDEBAR OVERLAY -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">🔺</div>
+      <div class="sidebar-brand">SMT<span>Enterprises</span></div>
+      <button class="sidebar-close" onclick="closeSidebar()">✕</button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-group">
+        <div class="nav-group-title">Main</div>
+        <a class="nav-link active" onclick="nav('dashboard')"><span>🏠</span>Dashboard</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">Transactions</div>
+        <a class="nav-link" onclick="nav('quotations')"><span>📄</span>Quotations</a>
+        <a class="nav-link" onclick="nav('invoices')"><span>🧾</span>Invoices</a>
+        <a class="nav-link" onclick="nav('challan')"><span>🚚</span>Delivery Challan</a>
+        <a class="nav-link" onclick="nav('purchase')"><span>🛒</span>Purchases</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">Masters</div>
+        <a class="nav-link" onclick="nav('customers')"><span>👥</span>Customers</a>
+        <a class="nav-link" onclick="nav('items')"><span>📦</span>Items</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">Analytics</div>
+        <a class="nav-link" onclick="nav('reports')"><span>📊</span>Reports</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">System</div>
+        <a class="nav-link" onclick="nav('settings')"><span>⚙️</span>Settings</a>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main" id="main">
+
+    <!-- DASHBOARD -->
+    <div class="screen active" id="screen-dashboard">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <p>Business overview</p>
+      </div>
+      <div class="stats-grid" id="dash-stats"></div>
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-header"><h3>Recent Invoices</h3></div>
+          <div class="table-wrap"><table class="tbl" id="dash-invoices"><thead><tr><th>No.</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead><tbody id="dash-inv-body"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Recent Quotations</h3></div>
+          <div class="table-wrap"><table class="tbl" id="dash-quotes"><thead><tr><th>No.</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead><tbody id="dash-quot-body"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUOTATIONS -->
+    <div class="screen" id="screen-quotations">
+      <div class="page-header">
+        <h1>Quotations</h1>
+        <button class="btn btn-primary" onclick="openQuotModal()">+ New Quotation</button>
+      </div>
+      <div class="card">
+        <div class="search-bar">
+          <input type="text" class="search-input" id="quot-search" placeholder="Search quotations..." oninput="filterQuot()">
+          <select class="filter-sel" id="quot-filter" onchange="filterQuot()">
+            <option value="">All Status</option>
+            <option value="draft">Draft</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Quote No.</th><th>Customer</th><th>Amount</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="quot-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVOICES -->
+    <div class="screen" id="screen-invoices">
+      <div class="page-header">
+        <h1>Invoices</h1>
+        <button class="btn btn-primary" onclick="openInvModal()">+ New Invoice</button>
+      </div>
+      <div class="card">
+        <div class="search-bar">
+          <input type="text" class="search-input" id="inv-search" placeholder="Search invoices..." oninput="filterInv()">
+          <select class="filter-sel" id="inv-filter" onchange="filterInv()">
+            <option value="">All Status</option>
+            <option value="pending">Pending</option>
+            <option value="paid">Paid</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Invoice No.</th><th>Customer</th><th>Amount</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="inv-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DELIVERY CHALLAN -->
+    <div class="screen" id="screen-challan">
+      <div class="page-header">
+        <h1>Delivery Challan</h1>
+        <button class="btn btn-primary" onclick="openChallanModal()">+ New Challan</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Challan No.</th><th>Customer</th><th>Invoice Ref.</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="challan-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PURCHASES -->
+    <div class="screen" id="screen-purchase">
+      <div class="page-header">
+        <h1>Purchases</h1>
+        <button class="btn btn-primary" onclick="openPurchaseModal()">+ New Purchase</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>PO No.</th><th>Vendor</th><th>Amount</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="purchase-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div class="screen" id="screen-customers">
+      <div class="page-header">
+        <h1>Customers</h1>
+        <button class="btn btn-primary" onclick="openCustModal()">+ Add Customer</button>
+      </div>
+      <div class="card">
+        <div class="search-bar">
+          <input type="text" class="search-input" id="cust-search" placeholder="Search customers..." oninput="filterCust()">
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>GSTIN</th><th>City</th><th>Actions</th></tr></thead>
+            <tbody id="cust-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ITEMS -->
+    <div class="screen" id="screen-items">
+      <div class="page-header">
+        <h1>Item Master</h1>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="openItemModal()">+ Add Item</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('excel-input').click()">📤 Excel Import</button>
+          <button class="btn btn-secondary" onclick="downloadItemTemplate()">⬇ Template</button>
+          <input type="file" id="excel-input" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleExcelImport(event)">
+        </div>
+      </div>
+      <div class="card">
+        <div class="search-bar">
+          <input type="text" class="search-input" id="item-search" placeholder="Search items..." oninput="filterItems()">
+          <select class="filter-sel" id="item-cat-filter" onchange="filterItems()">
+            <option value="">All Categories</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Code</th><th>Name</th><th>HSN</th><th>GST%</th><th>Price</th><th>Unit</th><th>Category</th><th>Actions</th></tr></thead>
+            <tbody id="item-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="screen" id="screen-reports">
+      <div class="page-header">
+        <h1>Reports</h1>
+      </div>
+      <div class="report-tabs">
+        <button class="rtab active" onclick="showReport('quotation-register',this)">Quotation Register</button>
+        <button class="rtab" onclick="showReport('invoice-register',this)">Invoice Register</button>
+        <button class="rtab" onclick="showReport('challan-report',this)">Challan Report</button>
+        <button class="rtab" onclick="showReport('customer-sales',this)">Customer-wise Sales</button>
+        <button class="rtab" onclick="showReport('item-sales',this)">Item-wise Sales</button>
+        <button class="rtab" onclick="showReport('gst-summary',this)">GST Summary</button>
+      </div>
+      <div class="card" id="report-content"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="screen" id="screen-settings">
+      <div class="page-header"><h1>Settings</h1></div>
+      <div class="settings-grid">
+        <div class="card">
+          <div class="card-header"><h3>Company Profile</h3></div>
+          <div class="form-body">
+            <div class="form-group"><label>Company Name</label><input type="text" id="s-name" class="form-input"></div>
+            <div class="form-group"><label>GSTIN</label><input type="text" id="s-gstin" class="form-input"></div>
+            <div class="form-group"><label>PAN</label><input type="text" id="s-pan" class="form-input"></div>
+            <div class="form-group"><label>Phone</label><input type="text" id="s-phone" class="form-input"></div>
+            <div class="form-group"><label>Email</label><input type="email" id="s-email" class="form-input"></div>
+            <div class="form-group"><label>Address</label><textarea id="s-address" class="form-input" rows="3"></textarea></div>
+            <div class="form-group"><label>City</label><input type="text" id="s-city" class="form-input"></div>
+            <div class="form-group"><label>State</label><input type="text" id="s-state" class="form-input"></div>
+            <div class="form-group"><label>Pincode</label><input type="text" id="s-pincode" class="form-input"></div>
+            <div class="form-group"><label>Bank Name</label><input type="text" id="s-bank" class="form-input"></div>
+            <div class="form-group"><label>Account No.</label><input type="text" id="s-acc" class="form-input"></div>
+            <div class="form-group"><label>IFSC</label><input type="text" id="s-ifsc" class="form-input"></div>
+            <div class="btn-group">
+              <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+              <button class="btn btn-secondary" onclick="exportAllData()">📥 Export All Data</button>
+              <button class="btn btn-danger" onclick="if(confirm('Clear ALL data?'))clearAll()">🗑 Clear All</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- QUOTATION MODAL -->
+<div class="modal" id="quot-modal">
+  <div class="modal-content modal-xl">
+    <div class="modal-header">
+      <h2 id="quot-modal-title">New Quotation</h2>
+      <button class="modal-close" onclick="closeModal('quot-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid-3">
+        <div class="form-group"><label>Quotation No.</label><input type="text" id="q-number" class="form-input" readonly></div>
+        <div class="form-group"><label>Date</label><input type="date" id="q-date" class="form-input"></div>
+        <div class="form-group"><label>Valid Until</label><input type="date" id="q-valid" class="form-input"></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Customer *</label>
+          <select id="q-customer" class="form-input" onchange="fillCustDetails('q','quot')">
+            <option value="">-- Select Customer --</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Subject / Reference</label><input type="text" id="q-subject" class="form-input" placeholder="e.g., Supply of Sensors Q1 2024"></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Customer GSTIN</label><input type="text" id="q-cust-gstin" class="form-input" readonly></div>
+        <div class="form-group"><label>Delivery Terms</label><input type="text" id="q-delivery" class="form-input" placeholder="e.g., 15 Days ARO"></div>
+      </div>
+
+      <h4 class="section-title">Items</h4>
+      <div class="table-wrap">
+        <table class="tbl items-tbl" id="q-items-tbl">
+          <thead><tr><th>#</th><th>Item</th><th>HSN</th><th>Desc</th><th>Qty</th><th>Unit</th><th>Rate</th><th>Disc%</th><th>GST%</th><th>Amount</th><th></th></tr></thead>
+          <tbody id="q-items-body"></tbody>
+        </table>
+      </div>
+      <button class="btn btn-secondary" onclick="addItemRow('q-items-body','q')">+ Add Item</button>
+
+      <div class="totals-panel">
+        <div class="totals-left">
+          <div class="form-group"><label>Payment Terms</label><textarea id="q-pay-terms" class="form-input" rows="2" placeholder="e.g., 50% advance, balance against delivery"></textarea></div>
+          <div class="form-group"><label>Notes / Remarks</label><textarea id="q-notes" class="form-input" rows="2" placeholder="Special instructions..."></textarea></div>
+        </div>
+        <div class="totals-right">
+          <div class="total-row"><span>Subtotal</span><span id="q-sub">₹0.00</span></div>
+          <div class="total-row"><span>Discount</span><span id="q-disc">₹0.00</span></div>
+          <div class="total-row"><span>Taxable Amount</span><span id="q-taxable">₹0.00</span></div>
+          <div class="total-row"><span>GST Amount</span><span id="q-gst-amt">₹0.00</span></div>
+          <div class="total-row total-final"><span>TOTAL</span><span id="q-total">₹0.00</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('quot-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveQuot('draft')">Save Draft</button>
+      <button class="btn btn-success" onclick="saveQuot('approved')">Approve & Save</button>
+      <button class="btn btn-info" onclick="saveAndPreview('quot')">Preview & Print</button>
+    </div>
+  </div>
+</div>
+
+<!-- INVOICE MODAL -->
+<div class="modal" id="inv-modal">
+  <div class="modal-content modal-xl">
+    <div class="modal-header">
+      <h2 id="inv-modal-title">New Invoice</h2>
+      <button class="modal-close" onclick="closeModal('inv-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid-3">
+        <div class="form-group"><label>Invoice No.</label><input type="text" id="i-number" class="form-input" readonly></div>
+        <div class="form-group"><label>Invoice Date</label><input type="date" id="i-date" class="form-input"></div>
+        <div class="form-group"><label>Due Date</label><input type="date" id="i-due" class="form-input"></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Customer *</label>
+          <select id="i-customer" class="form-input" onchange="fillCustDetails('i','inv')">
+            <option value="">-- Select Customer --</option>
+          </select>
+        </div>
+        <div class="form-group"><label>PO/Ref. No.</label><input type="text" id="i-po" class="form-input" placeholder="Customer PO number"></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Customer GSTIN</label><input type="text" id="i-cust-gstin" class="form-input" readonly></div>
+        <div class="form-group"><label>Place of Supply</label><input type="text" id="i-pos" class="form-input" placeholder="e.g., Tamil Nadu"></div>
+      </div>
+
+      <h4 class="section-title">Items</h4>
+      <div class="table-wrap">
+        <table class="tbl items-tbl" id="i-items-tbl">
+          <thead><tr><th>#</th><th>Item</th><th>HSN</th><th>Desc</th><th>Qty</th><th>Unit</th><th>Rate</th><th>Disc%</th><th>GST%</th><th>Amount</th><th></th></tr></thead>
+          <tbody id="i-items-body"></tbody>
+        </table>
+      </div>
+      <button class="btn btn-secondary" onclick="addItemRow('i-items-body','i')">+ Add Item</button>
+
+      <div class="totals-panel">
+        <div class="totals-left">
+          <div class="form-group"><label>Payment Terms</label><textarea id="i-pay-terms" class="form-input" rows="2"></textarea></div>
+          <div class="form-group"><label>Notes</label><textarea id="i-notes" class="form-input" rows="2"></textarea></div>
+        </div>
+        <div class="totals-right">
+          <div class="total-row"><span>Subtotal</span><span id="i-sub">₹0.00</span></div>
+          <div class="total-row"><span>Discount</span><span id="i-disc">₹0.00</span></div>
+          <div class="total-row"><span>Taxable Amount</span><span id="i-taxable">₹0.00</span></div>
+          <div class="total-row"><span>GST Amount</span><span id="i-gst-amt">₹0.00</span></div>
+          <div class="total-row total-final"><span>TOTAL</span><span id="i-total">₹0.00</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('inv-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveInv('pending')">Save Invoice</button>
+      <button class="btn btn-info" onclick="saveAndPreview('inv')">Preview & Print</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHALLAN MODAL -->
+<div class="modal" id="challan-modal">
+  <div class="modal-content modal-xl">
+    <div class="modal-header">
+      <h2>New Delivery Challan</h2>
+      <button class="modal-close" onclick="closeModal('challan-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid-3">
+        <div class="form-group"><label>Challan No.</label><input type="text" id="ch-number" class="form-input" readonly></div>
+        <div class="form-group"><label>Date</label><input type="date" id="ch-date" class="form-input"></div>
+        <div class="form-group"><label>Invoice Ref.</label><input type="text" id="ch-inv-ref" class="form-input" placeholder="INV-1001"></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Customer *</label>
+          <select id="ch-customer" class="form-input" onchange="fillCustDetails('ch','challan')">
+            <option value="">-- Select Customer --</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Delivery Address</label><textarea id="ch-deliv-addr" class="form-input" rows="2"></textarea></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Vehicle No.</label><input type="text" id="ch-vehicle" class="form-input"></div>
+        <div class="form-group"><label>Driver</label><input type="text" id="ch-driver" class="form-input"></div>
+      </div>
+
+      <h4 class="section-title">Items</h4>
+      <div class="table-wrap">
+        <table class="tbl items-tbl">
+          <thead><tr><th>#</th><th>Item</th><th>Description</th><th>Qty</th><th>Unit</th><th>Remarks</th><th></th></tr></thead>
+          <tbody id="ch-items-body"></tbody>
+        </table>
+      </div>
+      <button class="btn btn-secondary" onclick="addChallanRow()">+ Add Item</button>
+      <div class="form-group" style="margin-top:20px"><label>Notes</label><textarea id="ch-notes" class="form-input" rows="2"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('challan-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveChallan()">Save Challan</button>
+      <button class="btn btn-info" onclick="saveAndPreview('challan')">Preview & Print</button>
+    </div>
+  </div>
+</div>
+
+<!-- PURCHASE MODAL -->
+<div class="modal" id="purchase-modal">
+  <div class="modal-content modal-xl">
+    <div class="modal-header">
+      <h2>New Purchase Order</h2>
+      <button class="modal-close" onclick="closeModal('purchase-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid-3">
+        <div class="form-group"><label>PO No.</label><input type="text" id="po-number" class="form-input" readonly></div>
+        <div class="form-group"><label>Date</label><input type="date" id="po-date" class="form-input"></div>
+        <div class="form-group"><label>Expected Delivery</label><input type="date" id="po-exp-del" class="form-input"></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Vendor Name *</label><input type="text" id="po-vendor" class="form-input" placeholder="Vendor name"></div>
+        <div class="form-group"><label>Vendor GSTIN</label><input type="text" id="po-vendor-gst" class="form-input"></div>
+      </div>
+
+      <h4 class="section-title">Items</h4>
+      <div class="table-wrap">
+        <table class="tbl items-tbl">
+          <thead><tr><th>#</th><th>Item</th><th>Description</th><th>Qty</th><th>Unit</th><th>Rate</th><th>GST%</th><th>Amount</th><th></th></tr></thead>
+          <tbody id="po-items-body"></tbody>
+        </table>
+      </div>
+      <button class="btn btn-secondary" onclick="addPORow()">+ Add Item</button>
+
+      <div class="totals-panel">
+        <div class="totals-left">
+          <div class="form-group"><label>Terms</label><textarea id="po-terms" class="form-input" rows="2"></textarea></div>
+        </div>
+        <div class="totals-right">
+          <div class="total-row"><span>Subtotal</span><span id="po-sub">₹0.00</span></div>
+          <div class="total-row"><span>GST</span><span id="po-gst">₹0.00</span></div>
+          <div class="total-row total-final"><span>TOTAL</span><span id="po-total">₹0.00</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('purchase-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="savePurchase()">Save PO</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOMER MODAL -->
+<div class="modal" id="cust-modal">
+  <div class="modal-content">
+    <div class="modal-header"><h2 id="cust-modal-title">Add Customer</h2><button class="modal-close" onclick="closeModal('cust-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid-2">
+        <div class="form-group form-full"><label>Customer Name *</label><input type="text" id="c-name" class="form-input"></div>
+        <div class="form-group"><label>Phone</label><input type="tel" id="c-phone" class="form-input"></div>
+        <div class="form-group"><label>Email</label><input type="email" id="c-email" class="form-input"></div>
+        <div class="form-group"><label>GSTIN</label><input type="text" id="c-gstin" class="form-input"></div>
+        <div class="form-group"><label>PAN</label><input type="text" id="c-pan" class="form-input"></div>
+        <div class="form-group form-full"><label>Address</label><textarea id="c-address" class="form-input" rows="2"></textarea></div>
+        <div class="form-group"><label>City</label><input type="text" id="c-city" class="form-input"></div>
+        <div class="form-group"><label>State</label><input type="text" id="c-state" class="form-input"></div>
+        <div class="form-group"><label>Pincode</label><input type="text" id="c-pincode" class="form-input"></div>
+        <div class="form-group"><label>Contact Person</label><input type="text" id="c-contact" class="form-input"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('cust-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCustomer()">Save Customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ITEM MODAL -->
+<div class="modal" id="item-modal">
+  <div class="modal-content">
+    <div class="modal-header"><h2 id="item-modal-title">Add Item</h2><button class="modal-close" onclick="closeModal('item-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid-2">
+        <div class="form-group"><label>Item Code</label><input type="text" id="it-code" class="form-input" placeholder="Auto-generated if blank"></div>
+        <div class="form-group"><label>Item Name *</label><input type="text" id="it-name" class="form-input"></div>
+        <div class="form-group form-full"><label>Description</label><textarea id="it-desc" class="form-input" rows="2"></textarea></div>
+        <div class="form-group"><label>Unit *</label><input type="text" id="it-unit" class="form-input" placeholder="pcs / kg / m / hrs"></div>
+        <div class="form-group"><label>HSN Code</label><input type="text" id="it-hsn" class="form-input"></div>
+        <div class="form-group"><label>GST %</label>
+          <select id="it-gst" class="form-input">
+            <option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Unit Price (₹) *</label><input type="number" id="it-price" class="form-input" step="0.01"></div>
+        <div class="form-group"><label>Category</label><input type="text" id="it-category" class="form-input"></div>
+        <div class="form-group"><label>Make / Brand</label><input type="text" id="it-brand" class="form-input"></div>
+        <div class="form-group"><label>Remarks</label><input type="text" id="it-remarks" class="form-input"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('item-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveItem()">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT MODAL -->
+<div class="modal" id="print-modal">
+  <div class="modal-content modal-xl">
+    <div class="modal-header">
+      <h2 id="print-modal-title">Preview</h2>
+      <button class="modal-close" onclick="closeModal('print-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="print-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('print-modal')">Close</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨 Print / Save PDF</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
